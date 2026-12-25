@@ -22,16 +22,27 @@ def readVideo(local_path, f):
 
 # readVideo('s3://dhj_data/acmmm_video_clips/-7wwfGJXEZg/-7wwfGJXEZg-Scene-001.mp4')
 
-VIDEO_URL = '/mnt/public/lianghao/hzy/LOVR/LoVR-benchmark/video_data/long_video_clip/'
-MERGED_VIDEO_URL = '/mnt/public/lianghao/hzy/LOVR/LoVR-benchmark/video_data/merged/'
+DATA_ROOT = os.environ.get("DATA_ROOT", ".")
+EXP_DIR = os.environ.get("EXP_DIR", "exp/cache")
+VIDEO_URL = os.path.join(DATA_ROOT, "video_data", "long_video_clip")
+MERGED_VIDEO_URL = os.path.join(DATA_ROOT, "video_data", "merged")
+
+
+def _natural_sort_key(filename: str):
+    import re
+    return [int(tok) if tok.isdigit() else tok.lower() for tok in re.split(r"(\d+)", filename)]
+
 
 def make_video_dict(video_name: str, interval: int):
     images, clip_src, full_src = [], [], []
     start_offset = 0
-    
+
     vpath = os.path.join(VIDEO_URL, video_name)
     try:
-        iter_list = os.listdir(vpath)
+        iter_list = sorted(
+            (f for f in os.listdir(vpath) if f.endswith(".mp4")),
+            key=_natural_sort_key,
+        )
     except FileNotFoundError:
         raise RuntimeError(f"Directory not found: {vpath}")
 

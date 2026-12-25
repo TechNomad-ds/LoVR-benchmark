@@ -1,0 +1,12 @@
+torch>=2.1.0
+torchvision
+transformers>=4.45.0
+decord
+opencv-python
+scenedetect[opencv]
+pandas
+pyarrow
+numpy
+pillow
+tqdm
+openai

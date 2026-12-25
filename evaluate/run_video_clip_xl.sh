@@ -12,7 +12,7 @@ echo "Detected $NUM_TASKS GPUs. Launching $NUM_TASKS parallel tasks."
 for (( ID=0; ID<NUM_TASKS; ID++ )); do
     echo "Launching task $ID on GPU $ID"
     CUDA_VISIBLE_DEVICES=$ID nohup python ${RUN_NAME}_test.py \
-        --calc_pass --num_chunks $NUM_TASKS --chunk_idx $ID --interval 10 \
+        --encode_video --num_chunks $NUM_TASKS --chunk_idx $ID --interval 10 \
         > "$EVAL_ROOT/$EXP_DIR/$RUN_NAME/logs/log_$ID.txt" 2>&1 &
 done
 echo "Tasks started. Use 'wait' to wait for completion."

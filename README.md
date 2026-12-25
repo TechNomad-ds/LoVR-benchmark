@@ -54,22 +54,19 @@ https://huggingface.co/datasets/debugger123/LoVR-benchmark
 
 The dataset includes long videos, segmented clips, clip-level captions, and aggregated video-level descriptions. These resources can be used to evaluate retrieval models under different granularity settings.
 
-A typical data record contains:
+A typical annotation record in the released HuggingFace Parquet files (`caption_data/{clip,video}_{train,test}.parquet`) contains:
 
 ```json
 {
-  "video_id": "example_video_id",
-  "clip_id": "example_clip_id",
-  "video_path": "path/to/video.mp4",
-  "clip_path": "path/to/clip.mp4",
-  "start_time": 12.4,
-  "end_time": 25.7,
-  "clip_caption": "A detailed caption describing the visual content of the clip.",
-  "video_caption": "An aggregated description summarizing the long video."
+  "path": "video_id/video_id-Scene-001.mp4",
+  "vid": "video_id",
+  "slice_num": 1,
+  "cap": "A detailed natural-language caption describing the visual content.",
+  "theme_info": "High-level thematic summary of the video/clip."
 }
 ```
 
-Please refer to the dataset page for the complete file structure and metadata format.
+> **Note on Splits:** The HuggingFace dataset provides `train` and `test` Parquet files (`32,317` train + `8,954` test = `41,271` total = `40,804` clips + `467` full videos) to support both training and evaluation. The zero-shot benchmark results reported in the paper evaluate across all `467` long videos and `40,804` clips. Use `evaluate/parquet_to_jsonl.py` to convert the HuggingFace Parquet files into `all_clip.jsonl` and `all_video.jsonl` expected by the evaluation scripts.
 
 ---
 
@@ -101,10 +98,10 @@ All data construction scripts are provided in the `data_generation/` directory.
 ## Repository Structure
 
 ```text
-LoVR/
-├── assets/
-│   ├── lovr_overview.png
-│   └── data_construction_pipeline.png
+LoVR-benchmark/
+├── asserts/
+│   ├── x1.png
+│   └── x2.png
 │
 ├── data_generation/
 │   ├── clip_segmentation.py
@@ -112,10 +109,13 @@ LoVR/
 │   └── caption_merger.py
 │
 ├── evaluate/
-│   ├── models/
+│   ├── parquet_to_jsonl.py
+│   ├── utils.py
+│   ├── VideoCLIP-XL_test.py
 │   ├── run_*.sh
 │   └── README.md
 │
+├── requirements.txt
 └── README.md
 ```
 
@@ -126,8 +126,8 @@ LoVR/
 Clone the repository:
 
 ```bash
-git clone https://github.com/your-org/LoVR.git
-cd LoVR
+git clone https://github.com/TechNomad-ds/LoVR-benchmark.git
+cd LoVR-benchmark
 ```
 
 Create the environment:

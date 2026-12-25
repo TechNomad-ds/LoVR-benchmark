@@ -35,7 +35,7 @@ Create a new subfolder under `evaluate/models/` named after your model:
 
 ```bash
 mkdir -p evaluate/models/MyModel
-````
+```
 
 This directory will contain your evaluation script and (optionally) model weights.
 
@@ -127,14 +127,37 @@ Keep the shared logic for:
 
 ### 3. (Optional) Add a launch script
 
-To enable multi-GPU video encoding, you may add a launch script under `evaluate/`,
-for example `run_MyModel.sh`.
+To enable multi-GPU video encoding, copy one of the existing launch scripts (e.g., `run_clip.sh`) under `evaluate/` and set `RUN_NAME=MyModel`:
 
-(脚本内容与你原版一致，这里不重复贴，保持不变即可)
+```bash
+#!/bin/bash
+EVAL_ROOT=$(cd "$(dirname "$0")" && pwd)
+NUM_TASKS=$(nvidia-smi -L 2>/dev/null | wc -l)
+RUN_NAME=MyModel
+EXP_DIR=${EXP_DIR:-exp/cache}
+mkdir -p "$EVAL_ROOT/$EXP_DIR/$RUN_NAME/logs"
+cd "$EVAL_ROOT/models/${RUN_NAME}" || exit 1
+
+for (( ID=0; ID<NUM_TASKS; ID++ )); do
+    CUDA_VISIBLE_DEVICES=$ID nohup python ${RUN_NAME}_test.py \
+        --encode_video --num_chunks $NUM_TASKS --chunk_idx $ID --interval 10 \
+        > "$EVAL_ROOT/$EXP_DIR/$RUN_NAME/logs/log_${ID}.txt" 2>&1 &
+done
+```
 
 ---
 
-### 4. Run the evaluation
+### 4. Prepare Annotations from HuggingFace Parquet
+
+If you downloaded the annotations from HuggingFace (`caption_data/{clip,video}_{train,test}.parquet`), convert them into the JSONL files expected by the evaluation scripts:
+
+```bash
+python evaluate/parquet_to_jsonl.py --caption_dir /path/to/LoVR/data/caption_data
+```
+
+---
+
+### 5. Run the evaluation
 
 From the `evaluate` directory:
 
